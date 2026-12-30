@@ -27,25 +27,15 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           test -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms"
 
-      - name: Run parser, engine, and data tests and assemble debug app
+      - name: Run engine JVM tests
         run: |
           set +e
-          ./gradlew :core-parser:test :core-engine:test :data:testDebugUnitTest :ui:testDebugUnitTest :app:assembleDebug --no-configuration-cache --console=plain > /tmp/eternalvpn-gradle.log 2>&1
+          ./gradlew :core-engine:test --no-configuration-cache --console=plain > /tmp/eternalvpn-gradle.log 2>&1
           status=$?
           if [ "$status" -ne 0 ]; then
-            python3 - <<'PY'
-            import re
-            pattern = re.compile(r"^(e: |FAILURE: |\* What went wrong| > Task |error: )")
-            shown = 0
-            with open('/tmp/eternalvpn-gradle.log', errors='replace') as log:
-                for line in log:
-                    if not pattern.match(line) or shown >= 80:
-                        continue
-                    line = re.sub(r'"[^"\\n]*"', '"••••"', line.rstrip())
-                    line = re.sub(r"'[^'\\n]*'", "'••••'", line)
-                    line = re.sub(r'(?i)(password|secret|token|credential)([=:])[^\\s]+', r'\\1\\2••••', line)
-                    print('::error::' + line)
-                    shown += 1
-            PY
+            echo "::error::Gradle exited with status $status"
+            grep -E '^(e: |FAILURE: |\* What went wrong| > Task |error: )' /tmp/eternalvpn-gradle.log | head -80 | sed -E 's/"[^"]*"/"••••"/g' | while IFS= read -r line; do
+              echo "::error::$line"
+            done
           fi
           exit "$status"

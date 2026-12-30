@@ -80,6 +80,9 @@ class Socks5Http204VerifierTest {
                         else -> error("unknown address type")
                     }
                     readFully(input, 2)
+                    // Successful SOCKS CONNECT reply: IPv4 127.0.0.1, port 0.
+                    output.write(byteArrayOf(5, 0, 0, 1, 127, 0, 0, 1, 0, 0))
+                    output.flush()
                     request = readHeaders(input)
                     output.write(
                         "HTTP/1.1 $status Test\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"

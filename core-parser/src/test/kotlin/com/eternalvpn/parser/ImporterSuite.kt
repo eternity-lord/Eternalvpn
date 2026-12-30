@@ -61,5 +61,14 @@ fun importerSuite(): com.eternalvpn.parser.support.Suite {
             val config = (ShadowsocksParser.parse("ss://$body#D") as ParsedLine.Ok).config
             checkEquals("d.example", config.serverHost)
         },
+        case("300 distinct configs import without parser failures") {
+            val links = (0 until 300).joinToString("\n") { index ->
+                "vless://id-$index@host-$index.example:443?security=tls#Node-$index"
+            }
+            val result = importer.import(links)
+            check(result is ImportResult.Parsed, "expected all 300 to parse")
+            checkEquals(300, (result as ImportResult.Parsed).configs.size)
+            checkEquals(0, result.duplicates)
+        },
     )
 }

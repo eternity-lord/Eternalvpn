@@ -44,7 +44,7 @@ class EngineSession(
     val isActive: Boolean
         get() = _state.value == EngineState.CONNECTING || _state.value == EngineState.CONNECTED
 
-    data class ActiveSession(
+    private data class ActiveSession(
         val generation: Long,
         val config: EngineConfig,
         val tunFd: Int,

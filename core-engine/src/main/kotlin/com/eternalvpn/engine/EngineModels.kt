@@ -110,7 +110,7 @@ data class EngineConfig(
         require(vpn.stream.flow.isNullOrBlank() || vpn.protocol == Protocol.VLESS) {
             "Flow is only supported for VLESS"
         }
-        val flow = vpn.stream.flow
+        val flow = vpn.stream.flow?.takeIf { it.isNotBlank() }
         if (flow != null) {
             require(flow in setOf("xtls-rprx-vision", "xtls-rprx-vision-udp443")) {
                 "The VLESS flow is not supported by this Xray version"

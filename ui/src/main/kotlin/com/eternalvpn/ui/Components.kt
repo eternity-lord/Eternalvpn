@@ -1,7 +1,7 @@
 package com.eternalvpn.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,7 +65,7 @@ fun ConfigRow(
     onLongClick: () -> Unit = {},
 ) {
     Card(
-        modifier = modifier.fillMaxWidth().clickable(onLongClick = onLongClick, onClick = onClick),
+        modifier = modifier.fillMaxWidth().combinedClickable(onLongClick = onLongClick, onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),

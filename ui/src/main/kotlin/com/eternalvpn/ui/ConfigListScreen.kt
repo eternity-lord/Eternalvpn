@@ -228,5 +228,13 @@ private fun configComparator(sort: ConfigSort): Comparator<ConfigSummary> {
         ConfigSort.PING -> byPing
         ConfigSort.NAME -> byName
     }
-    return compareBy<ConfigSummary> { !it.pinned }.thenComparator(primary).thenBy { it.name.lowercase() }
+    return Comparator { a, b ->
+        val pinnedComparison = b.pinned.compareTo(a.pinned)
+        if (pinnedComparison != 0) {
+            pinnedComparison
+        } else {
+            val primaryComparison = primary.compare(a, b)
+            if (primaryComparison != 0) primaryComparison else a.name.lowercase().compareTo(b.name.lowercase())
+        }
+    }
 }

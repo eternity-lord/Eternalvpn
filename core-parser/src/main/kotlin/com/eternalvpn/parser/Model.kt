@@ -69,6 +69,8 @@ data class StreamSettings(
     val alterId: Int = 0,
     /** TCP header type (none / http). */
     val headerType: String? = null,
+    /** VLESS flow, for example xtls-rprx-vision. */
+    val flow: String? = null,
 )
 
 /** Credentials are kept in memory only and never written to logs. */

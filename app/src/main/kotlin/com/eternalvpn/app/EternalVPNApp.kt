@@ -1,6 +1,8 @@
 package com.eternalvpn.app
 
+import android.app.Activity
 import android.content.ClipboardManager
+import android.net.VpnService
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -9,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
@@ -19,6 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.eternalvpn.ui.ConfigDetailScreen
 import com.eternalvpn.ui.ConfigListScreen
+import com.eternalvpn.ui.ConnectionStatus
 import com.eternalvpn.ui.Destination
 import com.eternalvpn.ui.EternalBottomBar
 import com.eternalvpn.ui.HistoryScreen
@@ -43,6 +47,35 @@ fun EternalVPNApp(state: AppUiState, viewModel: AppViewModel) {
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.importFile(context.contentResolver, uri)
     }
+    val connectionState by viewModel.connectionState.collectAsStateWithLifecycle()
+    val uiConnectionStatus = when (connectionState.status) {
+        VpnConnectionStatus.IDLE -> ConnectionStatus.IDLE
+        VpnConnectionStatus.CONNECTING -> ConnectionStatus.CONNECTING
+        VpnConnectionStatus.CONNECTED -> ConnectionStatus.CONNECTED
+        VpnConnectionStatus.FAILED -> ConnectionStatus.FAILED
+        VpnConnectionStatus.PERMISSION_DENIED -> ConnectionStatus.PERMISSION_DENIED
+    }
+    var pendingFingerprint by rememberSaveable { mutableStateOf<String?>(null) }
+    val vpnPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val fingerprint = pendingFingerprint
+        pendingFingerprint = null
+        if (fingerprint != null) {
+            if (result.resultCode == Activity.RESULT_OK) viewModel.connect(fingerprint)
+            else viewModel.permissionDenied(fingerprint)
+        }
+    }
+
+    fun requestConnect(fingerprint: String) {
+        val permission = VpnService.prepare(context)
+        if (permission == null) {
+            viewModel.connect(fingerprint)
+        } else {
+            pendingFingerprint = fingerprint
+            vpnPermissionLauncher.launch(permission)
+        }
+    }
 
     fun navigate(destination: Destination) {
         navController.navigate(destination.route) { launchSingleTop = true }
@@ -60,6 +93,15 @@ fun EternalVPNApp(state: AppUiState, viewModel: AppViewModel) {
                 HomeScreen(
                     configCount = state.configs.size,
                     onOpenConfigs = { navigate(Destination.CONFIGS) },
+                    connectionStatus = uiConnectionStatus,
+                    activeConfigName = if (connectionState.status == VpnConnectionStatus.CONNECTED) {
+                        state.configs.firstOrNull {
+                            it.fingerprint == connectionState.fingerprint
+                        }?.name
+                    } else {
+                        null
+                    },
+                    onDisconnect = viewModel::disconnect,
                 )
             }
             composable(Destination.CONFIGS.route) {
@@ -89,6 +131,13 @@ fun EternalVPNApp(state: AppUiState, viewModel: AppViewModel) {
                         viewModel.clearDetail()
                         navController.popBackStack()
                     },
+                    connectionStatus = if (connectionState.fingerprint == fingerprint) {
+                        uiConnectionStatus
+                    } else {
+                        ConnectionStatus.IDLE
+                    },
+                    onConnect = { requestConnect(fingerprint) },
+                    onDisconnect = viewModel::disconnect,
                 )
             }
             composable(Destination.HISTORY.route) {

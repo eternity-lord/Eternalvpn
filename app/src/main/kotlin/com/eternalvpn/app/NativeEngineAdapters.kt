@@ -66,7 +66,7 @@ class AndroidHevTunnel(context: Context) : Tun2Socks {
 
     @Synchronized
     override fun start(configYaml: String, tunFd: Int) {
-        check(!startAttempted || configFile == null) { "hev is already running" }
+        check(configFile == null) { "hev is already running" }
         val file = File(appContext.cacheDir, "hev-${UUID.randomUUID()}.yaml")
         configFile = file
         startAttempted = true

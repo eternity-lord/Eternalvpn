@@ -42,6 +42,7 @@ fun StatusBadge(status: ConnectionStatus, modifier: Modifier = Modifier) {
         ConnectionStatus.CONNECTED -> Triple(Icons.Rounded.CheckCircle, tr("متصل", "Connected"), MaterialTheme.colorScheme.primary)
         ConnectionStatus.DEGRADED -> Triple(Icons.Rounded.Error, tr("ناپایدار", "Degraded"), MaterialTheme.colorScheme.tertiary)
         ConnectionStatus.SWITCHING -> Triple(Icons.Rounded.Sync, tr("در حال تعویض", "Switching"), MaterialTheme.colorScheme.secondary)
+        ConnectionStatus.PERMISSION_DENIED -> Triple(Icons.Rounded.Error, tr("اجازه VPN لازم است", "VPN permission required"), MaterialTheme.colorScheme.error)
         ConnectionStatus.FAILED -> Triple(Icons.Rounded.Error, tr("ناموفق", "Failed"), MaterialTheme.colorScheme.error)
     }
     Row(
@@ -54,7 +55,7 @@ fun StatusBadge(status: ConnectionStatus, modifier: Modifier = Modifier) {
     }
 }
 
-enum class ConnectionStatus { IDLE, TESTING, CONNECTING, CONNECTED, DEGRADED, SWITCHING, FAILED }
+enum class ConnectionStatus { IDLE, TESTING, CONNECTING, CONNECTED, DEGRADED, SWITCHING, PERMISSION_DENIED, FAILED }
 
 @Composable
 fun ConfigRow(

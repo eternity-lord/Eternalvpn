@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +25,9 @@ fun ConfigDetailScreen(
     detail: ConfigDetail?,
     errorMessage: String? = null,
     onBack: () -> Unit,
+    connectionStatus: ConnectionStatus = ConnectionStatus.IDLE,
+    onConnect: () -> Unit = {},
+    onDisconnect: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().padding(16.dp)) {
@@ -43,6 +47,19 @@ fun ConfigDetailScreen(
         }
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ConfigRow(summary = detail.summary)
+            Button(
+                onClick = if (connectionStatus == ConnectionStatus.CONNECTED) onDisconnect else onConnect,
+                enabled = connectionStatus != ConnectionStatus.CONNECTING,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    when (connectionStatus) {
+                        ConnectionStatus.CONNECTED -> tr("قطع اتصال", "Disconnect")
+                        ConnectionStatus.CONNECTING -> tr("در حال اتصال", "Connecting")
+                        else -> tr("اتصال", "Connect")
+                    },
+                )
+            }
             DetailRow(tr("آدرس", "Server"), "${detail.summary.serverHost}:${detail.summary.serverPort}")
             DetailRow(tr("پروتکل", "Protocol"), detail.summary.protocol.name)
             DetailRow(tr("انتقال", "Transport"), detail.summary.transport.name)

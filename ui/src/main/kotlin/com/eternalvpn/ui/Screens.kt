@@ -30,6 +30,9 @@ import com.eternalvpn.data.ThemeMode
 fun HomeScreen(
     configCount: Int,
     onOpenConfigs: () -> Unit,
+    connectionStatus: ConnectionStatus = ConnectionStatus.IDLE,
+    activeConfigName: String? = null,
+    onDisconnect: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -37,10 +40,10 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        StatusBadge(ConnectionStatus.IDLE)
+        StatusBadge(connectionStatus)
         Text("EternalVPN", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 16.dp))
         Text(
-            tr("هیچ سروری فعال نیست", "No server is active"),
+            activeConfigName ?: tr("هیچ سروری فعال نیست", "No server is active"),
             style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
@@ -49,8 +52,14 @@ fun HomeScreen(
             tr("$configCount کانفیگ ذخیره شده", "$configCount configs stored"),
             modifier = Modifier.padding(top = 8.dp),
         )
-        Button(onClick = onOpenConfigs, modifier = Modifier.padding(top = 24.dp)) {
-            Text(tr("مدیریت کانفیگ‌ها", "Manage configs"))
+        if (connectionStatus == ConnectionStatus.CONNECTED) {
+            Button(onClick = onDisconnect, modifier = Modifier.padding(top = 24.dp)) {
+                Text(tr("قطع اتصال", "Disconnect"))
+            }
+        } else {
+            Button(onClick = onOpenConfigs, modifier = Modifier.padding(top = 24.dp)) {
+                Text(tr("مدیریت کانفیگ‌ها", "Manage configs"))
+            }
         }
     }
 }

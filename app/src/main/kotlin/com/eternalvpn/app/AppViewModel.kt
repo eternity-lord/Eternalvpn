@@ -1,8 +1,12 @@
 package com.eternalvpn.app
 
 import android.content.ContentResolver
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.viewModelScope
 import com.eternalvpn.data.AppLanguage
 import com.eternalvpn.data.AppSettings
@@ -65,11 +69,14 @@ data class AppUiState(
 class AppViewModel @Inject constructor(
     private val repository: ConfigRepository,
     private val settingsStore: AppSettingsStore,
+    @ApplicationContext private val context: Context,
+    private val connectionStates: VpnConnectionStateStore,
 ) : ViewModel() {
 
     private val importer = ConfigImporter()
     private val _uiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = _uiState.asStateFlow()
+    val connectionState: StateFlow<VpnConnectionState> = connectionStates.state
 
     init {
         viewModelScope.launch {
@@ -205,6 +212,23 @@ class AppViewModel @Inject constructor(
 
     fun setLanguage(language: AppLanguage) {
         viewModelScope.launch { settingsStore.setLanguage(language) }
+    }
+
+    fun connect(fingerprint: String) {
+        val intent = Intent(context, EternalVpnService::class.java)
+            .setAction(EternalVpnService.ACTION_CONNECT)
+            .putExtra(EternalVpnService.EXTRA_FINGERPRINT, fingerprint)
+        ContextCompat.startForegroundService(context, intent)
+    }
+
+    fun disconnect() {
+        val intent = Intent(context, EternalVpnService::class.java)
+            .setAction(EternalVpnService.ACTION_STOP)
+        ContextCompat.startForegroundService(context, intent)
+    }
+
+    fun permissionDenied(fingerprint: String) {
+        connectionStates.permissionDenied(fingerprint)
     }
 
     fun clearImportFeedback() {

@@ -27,7 +27,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.NonCancellable
 
 /** Foreground VPN owner. Only fingerprints cross the service intent boundary. */

@@ -42,6 +42,7 @@ class VpnConnectionStateStore @Inject constructor() {
     }
 
     fun connected(fingerprint: String, probe: ProbeResult) {
+        require(probe.isVerified) { "A real HTTP 204 probe is required" }
         mutableState.value = VpnConnectionState(
             status = VpnConnectionStatus.CONNECTED,
             fingerprint = fingerprint,

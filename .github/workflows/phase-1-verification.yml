@@ -33,7 +33,7 @@ jobs:
       - name: Run parser, engine, and data tests and assemble debug app
         run: |
           set +e
-          ./gradlew :core-parser:test :core-engine:test :data:testDebugUnitTest :ui:testDebugUnitTest :app:assembleDebug --no-configuration-cache --console=plain > /tmp/eternalvpn-gradle.log 2>&1
+          ./gradlew :core-parser:test :core-engine:test :data:testDebugUnitTest :ui:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-configuration-cache --console=plain > /tmp/eternalvpn-gradle.log 2>&1
           status=$?
           if [ "$status" -ne 0 ]; then
             echo "::error::Gradle exited with status $status"

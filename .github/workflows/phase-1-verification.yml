@@ -27,10 +27,10 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           test -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms"
 
-      - name: Run engine JVM tests
+      - name: Run parser, engine, and data tests and assemble debug app
         run: |
           set +e
-          ./gradlew :core-engine:test --no-configuration-cache --console=plain > /tmp/eternalvpn-gradle.log 2>&1
+          ./gradlew :core-parser:test :core-engine:test :data:testDebugUnitTest :ui:testDebugUnitTest :app:assembleDebug --no-configuration-cache --console=plain > /tmp/eternalvpn-gradle.log 2>&1
           status=$?
           if [ "$status" -ne 0 ]; then
             echo "::error::Gradle exited with status $status"

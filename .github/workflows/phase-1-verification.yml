@@ -1,0 +1,31 @@
+name: Phase 1 verification
+
+on:
+  push:
+    branches:
+      - arena/e4a416d3-eternalvpn
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
+
+      - name: Run parser, data, UI tests and assemble debug app
+        run: ./gradlew :core-parser:test :data:testDebugUnitTest :ui:testDebugUnitTest :app:assembleDebug --stacktrace

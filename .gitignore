@@ -1,0 +1,23 @@
+*.iml
+.gradle/
+/local.properties
+/.idea
+.DS_Store
+/build
+*/build/
+*/.cxx/
+/captures
+.externalNativeBuild
+.cxx/
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+/libs/*.aar
+/libs/*.jar
+/libs/*.so
+/core-engine/src/main/jniLibs/
+/core-engine/src/main/cpp/third_party/
+# Local verification harness output
+/verify-build/
+/local-tools/

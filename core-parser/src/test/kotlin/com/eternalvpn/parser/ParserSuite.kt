@@ -149,6 +149,29 @@ fun parserSuite(): com.eternalvpn.parser.support.Suite = suite(
         check(issue.extra?.contains("super-secret-id") != true, "userinfo leaked in detail")
         check("not a link".asSafePreview().contains("••••"), "raw invalid input was echoed")
     },
+    case("links without user info are rejected without leaking authority") {
+        val vless = ConfigImporter().import("vless://super-secret-id:443#n")
+        val vlessIssue = (vless as ImportResult.Failed).issues.single()
+        checkEquals(ParseReason.MALFORMED_URL, vlessIssue.reason)
+        check(!vlessIssue.preview.contains("super-secret-id"), "VLESS authority leaked")
+        val trojan = ConfigImporter().import("trojan://super-secret-password:443#n")
+        val trojanIssue = (trojan as ImportResult.Failed).issues.single()
+        checkEquals(ParseReason.MALFORMED_URL, trojanIssue.reason)
+        check(!trojanIssue.preview.contains("super-secret-password"), "Trojan authority leaked")
+    },
+    case("VLESS flow survives parsing and share-link round trip") {
+        val link = "vless://abc@9.9.9.9:8443?security=reality&pbk=PUBKEY&sid=0123456789abcdef&flow=xtls-rprx-vision#RL"
+        val config = (VlessParser.parse(link) as ParsedLine.Ok).config
+        checkEquals("xtls-rprx-vision", config.stream.flow)
+        val rebuilt = ShareLinkBuilder.build(config)
+        val reparsed = (VlessParser.parse(rebuilt) as ParsedLine.Ok).config
+        checkEquals(config.stream.flow, reparsed.stream.flow)
+    },
+    case("credential string representations are masked") {
+        check(!(IdCredential("secret-id").toString().contains("secret-id")), "id leaked")
+        check(!(PasswordCredential("secret-password").toString().contains("secret-password")), "password leaked")
+        check(!(ShadowsocksCredential("aes-256-gcm", "secret-password").toString().contains("secret-password")), "SS password leaked")
+    },
     case("country flag emoji is read from the remark") {
         checkEquals("IR", CountryFromRemark.parse("\uD83C\uDDEE\uD83C\uDDF7 تهران"), "flag pair")
         checkEquals("DE", CountryFromRemark.parse("[DE] Frankfurt"), "bracket code")

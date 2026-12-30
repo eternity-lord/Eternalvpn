@@ -13,7 +13,9 @@ internal data class StoredCredential(
     val id: String? = null,
     val password: String? = null,
     val method: String? = null,
-)
+) {
+    override fun toString(): String = "StoredCredential(kind=$kind, credentials=••••)"
+}
 
 /** Serializes credentials in memory only; the result is encrypted before it reaches Room. */
 internal object CredentialPayloadCodec {

@@ -13,5 +13,6 @@ data class ConfigDetail(
     val shortId: String?,
     val alterId: Int,
     val headerType: String?,
+    val flow: String?,
     val credentialMasked: String,
 )

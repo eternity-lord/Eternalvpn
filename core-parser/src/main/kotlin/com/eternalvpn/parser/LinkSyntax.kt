@@ -17,6 +17,8 @@ internal object LinkSyntax {
         val fragment: String,
         /** Everything before `?`/`#`, kept for protocols such as `ss://` where userinfo may be base64. */
         val authority: String,
+        /** True only when the authority actually contains a user-info separator. */
+        val hasUserInfo: Boolean,
     )
 
     fun parse(link: String): Parts? {
@@ -41,7 +43,16 @@ internal object LinkSyntax {
         val hostPort = if (at >= 0) authority.substring(at + 1) else authority
 
         val (host, port) = splitHostPort(hostPort) ?: return null
-        return Parts(scheme, userInfo, host, port, query ?: "", fragment ?: "", authority)
+        return Parts(
+            scheme = scheme,
+            userInfo = userInfo,
+            host = host,
+            port = port,
+            query = query ?: "",
+            fragment = fragment ?: "",
+            authority = authority,
+            hasUserInfo = at >= 0,
+        )
     }
 
     fun splitHostPort(hostPort: String): Pair<String, Int?>? {

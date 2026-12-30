@@ -58,6 +58,7 @@ class ConfigRepository @Inject constructor(
             shortId = config.stream.shortId,
             alterId = config.stream.alterId,
             headerType = config.stream.headerType,
+            flow = config.stream.flow,
             credentialMasked = config.credential.masked(),
         )
     }

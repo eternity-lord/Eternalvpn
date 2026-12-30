@@ -7,6 +7,7 @@ object TrojanParser : ConfigParser {
 
     override fun parse(link: String): ParsedLine {
         val parts = LinkSyntax.parse(link) ?: return ParsedLine.Bad(ParseReason.MALFORMED_URL)
+        if (!parts.hasUserInfo) return ParsedLine.Bad(ParseReason.MALFORMED_URL)
         val host = parts.host.trim()
         if (host.isEmpty()) return ParsedLine.Bad(ParseReason.MISSING_HOST)
         val port = parts.port ?: return ParsedLine.Bad(ParseReason.INVALID_PORT, parts.host)
@@ -35,6 +36,7 @@ object TrojanParser : ConfigParser {
             fingerprint = query["fp"]?.takeIf { it.isNotBlank() },
             publicKey = publicKey,
             shortId = query["sid"]?.takeIf { it.isNotBlank() },
+            flow = query["flow"]?.takeIf { it.isNotBlank() },
         )
         val name = (if (parts.fragment.isNotEmpty()) LinkSyntax.percentDecode(parts.fragment) else "")
             .ifBlank { "$host:$port" }

@@ -97,6 +97,7 @@ object ShareLinkBuilder {
         c.stream.publicKey?.let { append("&pbk=").append(encode(it)) }
         c.stream.shortId?.let { append("&sid=").append(encode(it)) }
         c.stream.fingerprint?.let { append("&fp=").append(encode(it)) }
+        c.stream.flow?.let { append("&flow=").append(encode(it)) }
         append('#').append(encode(name))
     }
 
@@ -107,6 +108,7 @@ object ShareLinkBuilder {
         c.stream.sni?.let { append("&sni=").append(encode(it)) }
         c.stream.path?.let { append("&path=").append(encode(it)) }
         c.stream.host?.let { append("&host=").append(encode(it)) }
+        c.stream.flow?.let { append("&flow=").append(encode(it)) }
         append('#').append(encode(name))
     }
 

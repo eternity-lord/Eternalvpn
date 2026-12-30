@@ -42,6 +42,7 @@ object VmessParser : ConfigParser {
             shortId = json.string("sid")?.takeIf { it.isNotBlank() },
             alterId = json.intOf("aid") ?: 0,
             headerType = json.string("type")?.takeIf { it.isNotBlank() && it != "none" },
+            flow = json.string("flow")?.takeIf { it.isNotBlank() },
         )
         val name = json.string("ps")?.takeIf { it.isNotBlank() } ?: "$host:$port"
 

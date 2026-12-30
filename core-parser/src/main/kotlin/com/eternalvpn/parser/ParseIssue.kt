@@ -60,7 +60,9 @@ fun String.asSafePreview(maxLength: Int = 48): String {
         val at = authority.lastIndexOf('@')
         val safeAuthority = when {
             at >= 0 -> "••••@" + authority.substring(at + 1)
-            scheme.equals("vless", ignoreCase = true) || scheme.equals("trojan", ignoreCase = true) -> authority
+            // Without `@`, the authority may be a credential rather than a host.
+            // Never echo it in an error preview.
+            scheme.equals("vless", ignoreCase = true) || scheme.equals("trojan", ignoreCase = true) -> "••••"
             else -> "••••"
         }
         "$scheme://$safeAuthority"

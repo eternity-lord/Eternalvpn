@@ -96,6 +96,7 @@ object ConfigEntityMapper {
         shortId = config.stream.shortId,
         alterId = config.stream.alterId,
         headerType = config.stream.headerType,
+        flow = config.stream.flow,
         countryCode = config.countryCode,
         subscriptionId = config.subscriptionId,
         pinned = existing?.pinned ?: false,

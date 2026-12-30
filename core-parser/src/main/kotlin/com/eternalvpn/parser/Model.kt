@@ -83,14 +83,17 @@ sealed interface Credential {
 data class IdCredential(val id: String) : Credential {
     override val canonical: String get() = "id:$id"
     override fun masked(): String = "id:••••"
+    override fun toString(): String = masked()
 }
 
 data class PasswordCredential(val password: String) : Credential {
     override val canonical: String get() = "pw:$password"
     override fun masked(): String = "password:••••••"
+    override fun toString(): String = masked()
 }
 
 data class ShadowsocksCredential(val method: String, val password: String) : Credential {
     override val canonical: String get() = "ss:$method:$password"
     override fun masked(): String = "$method / ••••••"
+    override fun toString(): String = masked()
 }

@@ -62,7 +62,8 @@ class Socks5Http204Verifier @JvmOverloads constructor(
             socksConnect(input, output, endpoint, target)
 
             val httpSocket = if (target.secure) {
-                val tls = SSLSocketFactory.getDefault().createSocket(
+                val factory = SSLSocketFactory.getDefault() as SSLSocketFactory
+                val tls = factory.createSocket(
                     socket,
                     target.host,
                     target.port,
@@ -137,7 +138,7 @@ class Socks5Http204Verifier @JvmOverloads constructor(
         output.writeByte(5)
         output.writeByte(1) // CONNECT
         output.writeByte(0)
-        output.write(address.first)
+        output.write(address.first.toInt())
         output.write(address.second)
         output.writeShort(target.port)
         output.flush()

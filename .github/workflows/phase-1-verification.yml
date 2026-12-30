@@ -32,7 +32,7 @@ jobs:
         id: build
         run: |
           set +e
-          ./gradlew :core-parser:test :data:testDebugUnitTest :ui:testDebugUnitTest :app:assembleDebug --stacktrace > ci-build.log 2>&1
+          ./gradlew :core-parser:test :data:testDebugUnitTest :ui:testDebugUnitTest :app:assembleDebug --no-configuration-cache > ci-build.log 2>&1
           status=$?
           cat ci-build.log
           exit $status
@@ -44,10 +44,10 @@ jobs:
           script: |
             const fs = require('fs');
             const raw = fs.readFileSync('ci-build.log', 'utf8');
-            const text = raw.split('\n').slice(-180).join('\n')
+            const text = raw
               .replace(/(vless|vmess|trojan|ss):\/\/\S+/gi, '[redacted link]')
               .replace(/(password|token|secret)=[^\s]+/gi, '$1=[redacted]')
-              .slice(-60000);
+              .slice(0, 60000);
             await github.request('POST /repos/{owner}/{repo}/check-runs', {
               owner: context.repo.owner,
               repo: context.repo.repo,

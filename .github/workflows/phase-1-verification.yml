@@ -1,5 +1,9 @@
 name: Phase 1 verification
 
+permissions:
+  contents: read
+  checks: write
+
 on:
   push:
     branches:
@@ -25,4 +29,35 @@ jobs:
           test -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms"
 
       - name: Run parser, data, UI tests and assemble debug app
-        run: ./gradlew :core-parser:test :data:testDebugUnitTest :ui:testDebugUnitTest :app:assembleDebug --stacktrace
+        id: build
+        run: |
+          set +e
+          ./gradlew :core-parser:test :data:testDebugUnitTest :ui:testDebugUnitTest :app:assembleDebug --stacktrace > ci-build.log 2>&1
+          status=$?
+          cat ci-build.log
+          exit $status
+
+      - name: Publish redacted build diagnostics
+        if: steps.build.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const raw = fs.readFileSync('ci-build.log', 'utf8');
+            const text = raw.split('\n').slice(-180).join('\n')
+              .replace(/(vless|vmess|trojan|ss):\/\/\S+/gi, '[redacted link]')
+              .replace(/(password|token|secret)=[^\s]+/gi, '$1=[redacted]')
+              .slice(-60000);
+            await github.request('POST /repos/{owner}/{repo}/check-runs', {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              name: 'Phase 1 diagnostics',
+              head_sha: context.sha,
+              status: 'completed',
+              conclusion: 'failure',
+              output: {
+                title: 'Phase 1 build diagnostics',
+                summary: 'Redacted compiler/test log tail',
+                text: text
+              }
+            });

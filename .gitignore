@@ -17,6 +17,7 @@
 /libs/*.jar
 /libs/*.so
 /core-engine/src/main/jniLibs/
+/app/src/main/jniLibs/
 /core-engine/src/main/cpp/third_party/
 # Local verification harness output
 /verify-build/

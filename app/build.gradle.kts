@@ -17,6 +17,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk { abiFilters += "arm64-v8a" }
     }
 
     buildTypes {
@@ -39,8 +40,12 @@ android {
 
 dependencies {
     implementation(project(":core-parser"))
+    implementation(project(":core-engine"))
     implementation(project(":data"))
     implementation(project(":ui"))
+
+    // Prepared by scripts/prepare-native-artifacts.sh; generated binaries stay ignored.
+    implementation(files("${rootDir}/libs/libv2ray.aar"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

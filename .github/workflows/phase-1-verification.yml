@@ -27,6 +27,9 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           test -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms"
 
+      - name: Prepare pinned native artifacts
+        run: bash scripts/prepare-native-artifacts.sh
+
       - name: Run parser, engine, and data tests and assemble debug app
         run: |
           set +e

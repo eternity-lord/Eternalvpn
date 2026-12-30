@@ -57,7 +57,7 @@ class KeystoreCredentialCipher : CredentialCipher {
                 .build()
             generator.init(specification)
         }
-        return keyStore.getKey(KEY_ALIAS) as SecretKey
+        return keyStore.getKey(KEY_ALIAS, null) as SecretKey
     }
 
     private companion object {

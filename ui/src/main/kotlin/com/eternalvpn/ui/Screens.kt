@@ -16,8 +16,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -150,10 +149,18 @@ private fun BottomItem(
     current: Destination,
     onNavigate: (Destination) -> Unit,
 ) {
-    NavigationBarItem(
-        selected = current == destination,
-        onClick = { onNavigate(destination) },
-        icon = { androidx.compose.material3.Icon(icon, contentDescription = label) },
-        label = { Text(label) },
-    )
+    val selectedColor = if (current == destination) {
+        androidx.compose.material3.MaterialTheme.colorScheme.primary
+    } else {
+        androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        IconButton(onClick = { onNavigate(destination) }) {
+            androidx.compose.material3.Icon(icon, contentDescription = label, tint = selectedColor)
+        }
+        Text(label, color = selectedColor, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
+    }
 }
